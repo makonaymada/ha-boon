@@ -33,16 +33,29 @@ Enables seamless control of your building entrance intercoms, gate buzzers, live
 
 ## 📦 Installation
 
-### Method 1: Via HACS (Recommended)
+### Method 1: Via Home Assistant Marketplace (Recommended, 2026.11+)
+
+Click the badge below to open **Boon Smart Home** directly in your Home Assistant Marketplace:
+
+[![Open your Home Assistant instance and show this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=makonaymada&repository=ha-boon&category=integration)
+
+Or add it manually:
+
+1. In Home Assistant, go to **Settings** > **Marketplace**.
+2. Select **Add from link** and enter: `https://github.com/makonaymada/ha-boon`
+3. Locate **Boon Smart Home** and click **Install**.
+4. Restart Home Assistant.
+
+### Method 2: Via HACS (Home Assistant < 2026.11)
 
 1. Ensure [HACS](https://hacs.xyz/) is installed in your Home Assistant.
-2. In Home Assistant, open **HACS** > Integrations > Three dots menu (top right) > **Custom repositories**.
+2. In Home Assistant, open **HACS** > **Integrations** > Three dots menu (top right) > **Custom repositories**.
 3. Enter Repository URL: `https://github.com/makonaymada/ha-boon`
 4. Category: **Integration**
 5. Click **Add**, locate **Boon Smart Home**, and click **Download**.
 6. Restart Home Assistant.
 
-### Method 2: Manual Installation
+### Method 3: Manual Installation
 
 1. Download the latest release from the [Releases](https://github.com/makonaymada/ha-boon/releases) page.
 2. Copy the `custom_components/boon` directory into your Home Assistant `<config_dir>/custom_components/` directory:
