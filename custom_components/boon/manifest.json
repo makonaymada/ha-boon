@@ -4,9 +4,9 @@
   "codeowners": ["@makonaymada"],
   "config_flow": true,
   "documentation": "https://github.com/makonaymada/ha-boon",
-  "issue_tracker": "https://github.com/makonaymada/ha-boon/issues",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/makonaymada/ha-boon/issues",
   "requirements": [],
   "version": "1.3.0"
 }
