@@ -1,0 +1,3 @@
+get_offline_code:
+  name: Get offline keypad code
+  description: Returns the physical intercom keypad offline unlock code for administrator users only.

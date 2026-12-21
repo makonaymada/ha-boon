@@ -16,6 +16,13 @@
           "otp_code": "SMS Verification Code",
           "invite_code": "Apartment Invite Code (optional, e.g. A1B2C3)"
         }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Boon Smart Home",
+        "description": "Your Boon session expired. Confirm your phone number to receive a new SMS verification code.",
+        "data": {
+          "phone_number": "Phone Number (with country code)"
+        }
       }
     },
     "error": {
@@ -26,7 +33,9 @@
       "unknown": "Unexpected error occurred."
     },
     "abort": {
-      "already_configured": "This Boon account is already configured in Home Assistant."
+      "already_configured": "This Boon account is already configured in Home Assistant.",
+      "reauth_successful": "Re-authentication was successful.",
+      "unique_id_mismatch": "The phone number does not match the existing Boon account."
     }
   },
   "options": {

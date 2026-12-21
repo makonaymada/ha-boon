@@ -6,6 +6,7 @@ import logging
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import BoonApiClient, BoonApiError, BoonAuthError
@@ -58,7 +59,6 @@ class BoonDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         "call_time": latest_call.get("callTime"),
                         "door_open_time": latest_call.get("doorOpenTime"),
                         "opened_by": latest_call.get("openedByName"),
-                        "screenshot_url": latest_call.get("screenShotUrl"),
                         "flat_number": latest_call.get("address", {}).get("flatNumber", None),
                     }
                     self.hass.bus.async_fire("boon_intercom_call", event_data)
@@ -73,8 +73,7 @@ class BoonDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "history": history_list,
             }
         except BoonAuthError as err:
-            _LOGGER.error("Authentication error updating Boon data: %s", err)
-            raise UpdateFailed(f"Boon authorization failed: {err}") from err
+            raise ConfigEntryAuthFailed(f"Boon authorization failed: {err}") from err
         except BoonApiError as err:
             _LOGGER.warning("Error fetching Boon device updates: %s", err)
             raise UpdateFailed(f"Communication error with Boon API: {err}") from err

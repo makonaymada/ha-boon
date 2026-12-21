@@ -221,7 +221,7 @@ class BoonApiClient:
             "flatNumber": flat_num,
         }
         res = await self.async_request("PUT", url, json_body=body)
-        _LOGGER.info("Successfully linked intercom via code %s for flat %s", code, flat_num)
+        _LOGGER.info("Successfully linked intercom for flat %s", flat_num)
         return res
 
     async def async_get_history(self, page: int = 0, size: int = 20) -> list[dict[str, Any]]:

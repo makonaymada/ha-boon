@@ -208,7 +208,6 @@ class BoonLastCallerSnapshotCamera(BoonBaseDeviceEntity, Camera):
             "call_time": latest.get("callTime"),
             "opened_by": latest.get("openedByName"),
             "door_open_time": latest.get("doorOpenTime"),
-            "screenshot_url": latest.get("screenShotUrl"),
         }
 
     async def async_camera_image(

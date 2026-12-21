@@ -5,8 +5,9 @@ import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.service import async_register_admin_service
 
 from .api import BoonApiClient
 from .const import (
@@ -49,7 +50,36 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data[DOMAIN][entry.entry_id] = {
         "coordinator": coordinator,
         "api": api,
+        "options": dict(entry.options),
     }
+
+    if not hass.services.has_service(DOMAIN, "get_offline_code"):
+        async def _async_get_offline_code(call: ServiceCall) -> ServiceResponse:
+            """Return physical keypad offline codes for admins only."""
+            devices_result: dict[str, Any] = {}
+            for eid, entry_data in hass.data.get(DOMAIN, {}).items():
+                if not isinstance(entry_data, dict) or "coordinator" not in entry_data:
+                    continue
+                coord: BoonDataUpdateCoordinator = entry_data["coordinator"]
+                for vendor_id, device in coord.data.get("devices", {}).items():
+                    meta = device.get("meta", {})
+                    code = meta.get("offlineCode")
+                    if code:
+                        flat = meta.get("address", {}).get("flatNumber")
+                        devices_result[vendor_id] = {
+                            "name": device.get("name", "Intercom"),
+                            "offline_code": code,
+                            "flat_number": flat,
+                        }
+            return {"devices": devices_result}
+
+        async_register_admin_service(
+            hass,
+            DOMAIN,
+            "get_offline_code",
+            _async_get_offline_code,
+            supports_response=SupportsResponse.ONLY,
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
@@ -62,9 +92,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id, None)
+        if not hass.data[DOMAIN]:
+            hass.services.async_remove(DOMAIN, "get_offline_code")
     return unload_ok
 
 
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload config entry after options update."""
+    """Reload config entry only when options changed."""
+    entry_data = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    if entry_data is not None and entry_data.get("options") == dict(entry.options):
+        return
     await hass.config_entries.async_reload(entry.entry_id)

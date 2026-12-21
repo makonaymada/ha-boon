@@ -1,4 +1,4 @@
-"""Sensors for Boon Smart Home (offline keypad codes, status, and balance)."""
+"""Sensors for Boon Smart Home (status, last call, and balance)."""
 from __future__ import annotations
 
 import logging
@@ -35,12 +35,7 @@ async def async_setup_entry(
         # 1. Online / Offline status sensor
         entities.append(BoonIntercomStatusSensor(coordinator, entry, vendor_id, vendor))
 
-        # 2. Local / Offline door unlock passcode sensor
-        meta = device.get("meta", {})
-        if meta.get("offlineCode"):
-            entities.append(BoonOfflineCodeSensor(coordinator, entry, vendor_id, vendor))
-
-        # 3. Last Intercom Call / Ring sensor
+        # 2. Last Intercom Call / Ring sensor
         entities.append(BoonLastCallSensor(coordinator, entry, vendor_id, vendor))
 
     # 4. Flat balance sensor
@@ -73,44 +68,6 @@ class BoonIntercomStatusSensor(BoonBaseDeviceEntity, SensorEntity):
     def native_value(self) -> str | None:
         """Return device state."""
         return self.device_data.get("state", "unknown")
-
-
-class BoonOfflineCodeSensor(BoonBaseDeviceEntity, SensorEntity):
-    """Sensor exposing the local physical keypad unlock code for internet/connectivity outages."""
-
-    _attr_icon = "mdi:key-wireless"
-
-    def __init__(
-        self,
-        coordinator: BoonDataUpdateCoordinator,
-        entry: ConfigEntry,
-        vendor_id: str,
-        vendor: str,
-    ) -> None:
-        """Initialize offline code sensor."""
-        super().__init__(coordinator, entry, vendor_id, vendor)
-        name = self.device_data.get("name", "Intercom")
-        self._attr_name = f"{name} Offline Door Code"
-        self._attr_unique_id = f"boon_{self.vendor_id}_offline_code"
-
-    @property
-    def native_value(self) -> str | None:
-        """Return the physical keypad offline code."""
-        meta = self.device_data.get("meta", {})
-        return meta.get("offlineCode")
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return details and instructions for offline keypad unlock."""
-        meta = self.device_data.get("meta", {})
-        return {
-            "instructions": "Enter this code directly on the intercom physical keypad for emergency offline entry",
-            "hardware_version": meta.get("hardwareVersion"),
-            "software_version": meta.get("softwareVersion"),
-            "ble_version": meta.get("bleVersion"),
-            "serial_number": meta.get("serialNumber"),
-            "motherboard_id": meta.get("motherboardId"),
-        }
 
 
 class BoonFlatBalanceSensor(SensorEntity):
@@ -202,7 +159,6 @@ class BoonLastCallSensor(BoonBaseDeviceEntity, SensorEntity):
             "door_open_time": latest.get("doorOpenTime"),
             "opened": was_opened,
             "opened_by": latest.get("openedByName"),
-            "screenshot_url": latest.get("screenShotUrl"),
             "intercom_name": latest.get("intercomName"),
             "flat_number": latest.get("address", {}).get("flatNumber", None),
         }
