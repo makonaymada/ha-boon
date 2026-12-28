@@ -17,7 +17,7 @@ Enables seamless control of your building entrance intercoms, gate buzzers, live
 - 🔒 **HomeKit & Voice Assistant Ready (`lock` entity)**: Exposes the gate as a standard lock platform with momentary buzzer strike action, allowing Apple Home, Google Assistant, or Alexa voice unlocking ("Hey Siri, unlock the building gate").
 - 📹 **Live Intercom Video Feed (`camera` entity)**: Streams high-resolution RTSP video from your building intercom natively in Home Assistant.
 - 🌐 **Multiple Camera Streams Support**: Manually register additional RTSP/HTTP camera URLs (from shared intercom links or secondary accounts) via the integration setup or Options Flow.
-- 🔑 **Emergency Offline Unlock Codes (`sensor` entity)**: Displays the physical keypad offline access code directly in Home Assistant so you are never locked out during internet or cloud outages.
+- 🔑 **Emergency Offline Unlock Codes (admin-only `boon.get_offline_code` action)**: Allows administrator users to retrieve the physical keypad offline access code on demand without exposing it in entity states or recorder history.
 - 🔄 **Automatic Background Token Refresh**: Uses Boon's OAuth/JWT refresh protocol to transparently renew sessions without requiring repeated OTP logins.
 - 📱 **Native Config Flow UI**: Set up directly via the Home Assistant UI by entering your phone number and SMS OTP code.
 
@@ -88,7 +88,7 @@ Or add it manually:
    - *(Optional)* Add any additional camera stream URLs, one per line (e.g., `Parking Gate = rtsp://...`).
 4. Click **Submit**. You will receive an SMS containing a verification code.
 5. Enter the SMS verification code and submit.
-6. Your building intercom doors, cameras, sensors, and offline codes will be automatically discovered and added!
+6. Your building intercom doors, cameras, and sensors will be automatically discovered and added!
 
 ### Additional Cameras (Options Flow)
 To add or modify custom camera stream URLs after setup:
@@ -100,9 +100,9 @@ To add or modify custom camera stream URLs after setup:
 
 ## 🛡️ Offline Keypad Emergency Unlock
 
-If cloud connectivity or building internet goes down, the integration exposes the physical keypad code:
-- **Entity**: `sensor.<intercom_name>_offline_door_code`
-- **Usage**: Type this code directly on the physical Sputnik/Boon intercom keypad at your building entrance to buzz open the door offline.
+If cloud connectivity or building internet goes down, administrators can retrieve the physical keypad code on demand without storing it in entity states or recorder history:
+- **Action**: `boon.get_offline_code` (admin-only, returns response data)
+- **Usage**: Run the `boon.get_offline_code` action in **Developer Tools** > **Actions** and type the returned code on the physical Sputnik/Boon intercom keypad at your building entrance to buzz open the door offline.
 
 ---
 

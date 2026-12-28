@@ -8,6 +8,7 @@ from typing import Any
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import BoonApiClient, BoonApiError, BoonAuthError, BoonRateLimitError
@@ -23,6 +24,10 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+_CUSTOM_CAMERAS_SELECTOR = selector.TextSelector(
+    selector.TextSelectorConfig(multiline=True)
+)
 
 
 class BoonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -70,7 +75,7 @@ class BoonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema = vol.Schema(
             {
                 vol.Required(CONF_PHONE_NUMBER): str,
-                vol.Optional(CONF_CUSTOM_CAMERAS, default=""): str,
+                vol.Optional(CONF_CUSTOM_CAMERAS, default=""): _CUSTOM_CAMERAS_SELECTOR,
             }
         )
 
@@ -239,7 +244,7 @@ class BoonOptionsFlowHandler(config_entries.OptionsFlow):
                 vol.Optional(
                     CONF_CUSTOM_CAMERAS,
                     default=current_custom_cameras,
-                ): str,
+                ): _CUSTOM_CAMERAS_SELECTOR,
             }
         )
 
