@@ -232,20 +232,19 @@ class BoonOptionsFlowHandler(config_entries.OptionsFlow):
     ) -> config_entries.ConfigFlowResult:
         """Manage Boon integration options."""
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            return self.async_create_entry(
+                title="",
+                data={CONF_CUSTOM_CAMERAS: user_input.get(CONF_CUSTOM_CAMERAS, "").strip()},
+            )
 
         current_custom_cameras = self.config_entry.options.get(
             CONF_CUSTOM_CAMERAS,
             self.config_entry.data.get(CONF_CUSTOM_CAMERAS, ""),
         )
 
-        schema = vol.Schema(
-            {
-                vol.Optional(
-                    CONF_CUSTOM_CAMERAS,
-                    default=current_custom_cameras,
-                ): _CUSTOM_CAMERAS_SELECTOR,
-            }
+        schema = self.add_suggested_values_to_schema(
+            vol.Schema({vol.Optional(CONF_CUSTOM_CAMERAS): _CUSTOM_CAMERAS_SELECTOR}),
+            {CONF_CUSTOM_CAMERAS: current_custom_cameras},
         )
 
         return self.async_show_form(step_id="init", data_schema=schema)
